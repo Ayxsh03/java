@@ -19,7 +19,7 @@ public class ArrayListIteratorDemo {
         3. pos initializes to 0.
         4. hasNext() checks pos < size.
         5. next() returns arr[pos++].
-        
+
         */
 
 
@@ -69,7 +69,9 @@ class NameContainer implements Iterable<String> {
 
         @Override
         public String next() {
-            if (!hasNext()) return "The array has ended";
+            if (!hasNext()) {
+                throw new NoSuchElementException();
+            }
             return arr[pos++];
         }
     }
