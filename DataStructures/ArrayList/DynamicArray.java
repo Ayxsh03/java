@@ -129,4 +129,15 @@ public class DynamicArray {
         arr = newArr;
         capacity = minCapacity;
     }
+
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < size; i++) {
+            sb.append(arr[i]);
+            if(i != size - 1) sb.append(", ");
+        }
+        sb.append("]");
+        return sb.toString();
+    }
 }
