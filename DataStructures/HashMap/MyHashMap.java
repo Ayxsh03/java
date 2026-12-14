@@ -5,6 +5,7 @@ public class MyHashMap {
 
     private Node[] bucket;
     private int capacity = 10;
+    private int size;
 
     // private static final double LOAD_FACTOR = 0.75;
     
@@ -25,6 +26,23 @@ public class MyHashMap {
         }
     }
 
+    // Helper methods
+
+    private Node getNode(Object key) {
+        int hash = Objects.hashCode(key);
+        int bucketIndex = Math.floorMod(hash, capacity);
+
+        Node curr = bucket[bucketIndex];
+
+        while (curr != null) {
+            if (curr.hash == hash && Objects.equals(curr.key, key)) {
+                return curr;
+            }
+            curr = curr.next;
+        }
+        return null;
+    }
+
     // Public APIs
 
     public void put(Object key, Object value) {
@@ -34,11 +52,11 @@ public class MyHashMap {
         // Case 1: Empty bucket
         if (bucket[bucketIndex] == null) {
             bucket[bucketIndex] = new Node(key, value);
+            size++;
             return;
         }
 
         Node curr = bucket[bucketIndex];
-
         while (true) {
 
             // Case 2.1: Existing key -> Update value
@@ -50,6 +68,7 @@ public class MyHashMap {
             // Case 2.2: End of linked list -> Insert
             if (curr.next == null) {
                 curr.next = new Node(key, value);
+                size++;
                 return;
             }
             curr = curr.next;
@@ -69,29 +88,38 @@ public class MyHashMap {
         return getNode(key) != null;
     }
 
-    // Helper methods
 
-    private Node getNode(Object key) {
+    public Object remove(Object key) {
         int hash = Objects.hashCode(key);
         int bucketIndex = Math.floorMod(hash, capacity);
 
         Node curr = bucket[bucketIndex];
+        Node prev = null;
 
         while (curr != null) {
             if (curr.hash == hash && Objects.equals(curr.key, key)) {
-                return curr;
+
+                // Case 1: Key at head
+                if (prev == null) bucket[bucketIndex] = curr.next;
+
+                // Case 2: Key at middle or end
+                else prev.next = curr.next;
+                
+                size--;
+                return curr.value;
             }
+            prev = curr;
             curr = curr.next;
         }
+        // Case 3: Key doesn't exist
         return null;
     }
 
-    public Object remove(Object key) {
-        /*
-        1. Key doesnt exist
-        2. Key is at Head, Middle, End
-         */
-        if (getNode(key) == null) return null;
-        
+    public int size() {
+        return size;
+    }
+
+    public boolean isEmpty() {
+        return size == 0;
     }
 }
