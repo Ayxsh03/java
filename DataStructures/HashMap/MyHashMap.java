@@ -4,13 +4,15 @@ import java.util.*;
 public class MyHashMap {
 
     private Node[] bucket;
-    private int capacity = 10;
+    private int capacity = 8;
     private int size;
 
-    // private static final double LOAD_FACTOR = 0.75;
+    private static final float LOAD_FACTOR = 0.75f;
+    private int threshold;
     
     public MyHashMap() {
         bucket = new Node[capacity];
+        threshold = (int) (capacity * LOAD_FACTOR);
     }
 
     static class Node {
@@ -27,6 +29,29 @@ public class MyHashMap {
     }
 
     // Helper methods
+
+    private void resize() {
+        capacity *= 2;
+        Node[] newBucket = new Node[capacity];
+
+        for (Node head : bucket) {
+            Node curr = head;
+
+            while (curr != null) {
+                Node next = curr.next;
+
+                int newIndex = Math.floorMod(curr.hash, capacity);
+
+                curr.next = newBucket[newIndex];
+                newBucket[newIndex] = curr;
+
+                curr = next;
+            }
+        }
+
+        bucket = newBucket;
+        threshold = (int) (capacity * LOAD_FACTOR);
+    }
 
     private Node getNode(Object key) {
         int hash = Objects.hashCode(key);
@@ -46,33 +71,30 @@ public class MyHashMap {
     // Public APIs
 
     public void put(Object key, Object value) {
-        int hash = (key == null) ? 0 : key.hashCode();
-        int bucketIndex = Math.floorMod(hash, capacity);
 
-        // Case 1: Empty bucket
-        if (bucket[bucketIndex] == null) {
-            bucket[bucketIndex] = new Node(key, value);
-            size++;
+        // Case 1: Existing key -> Update
+        Node existing = getNode(key);
+
+        if (existing != null) {
+            existing.value = value;
             return;
         }
 
-        Node curr = bucket[bucketIndex];
-        while (true) {
-
-            // Case 2.1: Existing key -> Update value
-            if (curr.hash == hash && Objects.equals(curr.key, key)) {
-                curr.value = value;
-                return;
-            }
-
-            // Case 2.2: End of linked list -> Insert
-            if (curr.next == null) {
-                curr.next = new Node(key, value);
-                size++;
-                return;
-            }
-            curr = curr.next;
+        // Resize only for a new key
+        if (size + 1 > threshold) {
+            resize();
         }
+
+        // Calculate index after resizing
+        int hash = Objects.hashCode(key);
+        int bucketIndex = Math.floorMod(hash, capacity);
+
+        // Case 2: New key -> Insert at head
+        Node newNode = new Node(key, value);
+        newNode.next = bucket[bucketIndex];
+        bucket[bucketIndex] = newNode;
+
+        size++;
     }
 
     public Object get(Object key) {
